@@ -57,4 +57,12 @@ RUN groupadd -g 1000 abc && \
 
 EXPOSE 80
 
+# Report container health by requesting the (lightweight) newznab capabilities
+# endpoint, this verifies NGINX, PHP-FPM and the database connection in one go.
+# Spotweb responds with HTTP 200 even when the database is unreachable, so the
+# response body is checked as well. The start period gives the container time to
+# wait for and initialize the database.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -fsS "http://127.0.0.1/api?t=caps" | grep -q "<caps>" || exit 1
+
 ENTRYPOINT ["/init"]
