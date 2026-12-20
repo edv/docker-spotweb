@@ -101,6 +101,16 @@ By default, access logs are sent to stdout. In case you want to change it:
 
 * Restart the Spotweb Docker container
 
+## Healthcheck
+
+The image includes a Docker `HEALTHCHECK` that periodically requests the Spotweb newznab capabilities endpoint (`/api?t=caps`) from inside the container. The container is reported as `healthy` when NGINX, PHP-FPM and the database connection are all working, check the current status using `docker ps` or:
+
+```bash
+docker inspect --format '{{.State.Health.Status}}' spotweb
+```
+
+This also makes it possible to let other services wait for Spotweb in Docker Compose using `depends_on` with `condition: service_healthy`. The interval, timeout and retries can be overridden using the `healthcheck` option in Docker Compose (or the `--health-*` flags of `docker run`), use `--no-healthcheck` (or `healthcheck: disable: true`) to turn it off.
+
 ## Tip: Using `ownsettings.php`
 
 You can override Spotweb settings by using a custom `ownsettings.php` file. In most cases there is no need to use this feature, so only use this when you know what you are doing!
